@@ -20,6 +20,12 @@ export default function ContactDialog({ open, prefillEmail, onClose }: ContactDi
     if (open && prefillEmail) setEmail(prefillEmail);
   }, [open, prefillEmail]);
 
+  function close() {
+    setNotSent(false);
+    setStatus("Usually responds within 24 hours.");
+    onClose();
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name || !email || !message) {
@@ -37,7 +43,7 @@ export default function ContactDialog({ open, prefillEmail, onClose }: ContactDi
       if (!res.ok) throw new Error("Request failed");
       setStatus("Thank you. We'll be in touch soon.");
       setName(""); setEmail(""); setMessage("");
-      setTimeout(() => onClose(), 1300);
+      setTimeout(close, 1300);
     } catch {
       setNotSent(true);
       const subject = encodeURIComponent(`Website enquiry from ${name}`);
@@ -49,10 +55,10 @@ export default function ContactDialog({ open, prefillEmail, onClose }: ContactDi
   if (!open) return null;
 
   return (
-    <div className="contact-dialog-backdrop" onClick={onClose}>
+    <div className="contact-dialog-backdrop" onClick={close}>
       <div className="contact-dialog" onClick={e => e.stopPropagation()}>
         <div className="dialog-card">
-          <button className="dialog-close" onClick={onClose} aria-label="Close">×</button>
+          <button className="dialog-close" onClick={close} aria-label="Close">×</button>
           <Image className="dialog-logo" src="/logo-icon.webp" alt="" width={62} height={62} />
           <p className="eyebrow">START WITH THE PROBLEM</p>
           <h2>What would you like to make simpler?</h2>
