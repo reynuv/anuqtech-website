@@ -8,12 +8,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    // Resend integration — set RESEND_API_KEY in Vercel env vars
+    // Resend sends the enquiry to us. Without its key nothing can be sent, so say so: the form then
+    // offers the visitor our email address. Never log what they wrote (personal data).
     const resendKey = process.env.RESEND_API_KEY;
     if (!resendKey) {
-      // Dev fallback: just log and succeed
-      console.log("Contact form submission:", { name, email, subject, message });
-      return NextResponse.json({ ok: true });
+      console.error("Contact form: RESEND_API_KEY is not set, so the enquiry was not sent");
+      return NextResponse.json({ error: "Email is not set up" }, { status: 503 });
     }
 
     const res = await fetch("https://api.resend.com/emails", {
