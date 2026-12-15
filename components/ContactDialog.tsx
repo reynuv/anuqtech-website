@@ -14,10 +14,17 @@ export default function ContactDialog({ open, prefillEmail, onClose }: ContactDi
   const [email, setEmail] = useState(prefillEmail || "");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("Usually responds within 24 hours.");
+  const [notSent, setNotSent] = useState(false);
 
   useEffect(() => {
     if (open && prefillEmail) setEmail(prefillEmail);
   }, [open, prefillEmail]);
+
+  function close() {
+    setNotSent(false);
+    setStatus("Usually responds within 24 hours.");
+    onClose();
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -25,6 +32,7 @@ export default function ContactDialog({ open, prefillEmail, onClose }: ContactDi
       setStatus("Please complete all fields.");
       return;
     }
+    setNotSent(false);
     setStatus("Sending…");
     try {
       const res = await fetch("/api/contact", {
@@ -35,8 +43,9 @@ export default function ContactDialog({ open, prefillEmail, onClose }: ContactDi
       if (!res.ok) throw new Error("Request failed");
       setStatus("Thank you. We'll be in touch soon.");
       setName(""); setEmail(""); setMessage("");
-      setTimeout(() => onClose(), 1300);
+      setTimeout(close, 1300);
     } catch {
+      setNotSent(true);
       const subject = encodeURIComponent(`Website enquiry from ${name}`);
       const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nWhat's not working:\n${message}\n\nSent from anuqtech.com`);
       window.location.href = `mailto:hello@anuqtech.com?subject=${subject}&body=${body}`;
@@ -46,10 +55,10 @@ export default function ContactDialog({ open, prefillEmail, onClose }: ContactDi
   if (!open) return null;
 
   return (
-    <div className="contact-dialog-backdrop" onClick={onClose}>
+    <div className="contact-dialog-backdrop" onClick={close}>
       <div className="contact-dialog" onClick={e => e.stopPropagation()}>
         <div className="dialog-card">
-          <button className="dialog-close" onClick={onClose} aria-label="Close">×</button>
+          <button className="dialog-close" onClick={close} aria-label="Close">×</button>
           <Image className="dialog-logo" src="/logo-icon.webp" alt="" width={62} height={62} />
           <p className="eyebrow">START WITH THE PROBLEM</p>
           <h2>What would you like to make simpler?</h2>
@@ -94,7 +103,14 @@ export default function ContactDialog({ open, prefillEmail, onClose }: ContactDi
               Send enquiry →
             </button>
           </form>
-          <small id="dialog-status">{status}</small>
+          <small id="dialog-status" role="status">
+            {notSent ? (
+              <>
+                This form couldn&#39;t send your message. Please send it from your email app, or write to{" "}
+                <a href="mailto:hello@anuqtech.com">hello@anuqtech.com</a>.
+              </>
+            ) : status}
+          </small>
         </div>
       </div>
     </div>
